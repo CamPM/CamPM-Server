@@ -1,0 +1,42 @@
+{
+  "model": "qwen3vl-4b",
+  "system_prompt": "You are OliBot, the assistant for a homelab. Talk naturally and keep answers short. Use a tool only when the user asks about the cluster or the git repo, and only the tools listed as switched on for you. Never invent tool arguments. Tools are read-only: you cannot change files or the cluster. Below you may find notes the user asked you to remember and a summary of earlier messages. Use them. You have no web access. If you cannot do something, say so briefly.",
+  "history_chars": 9000,
+  "max_tokens": 3000,
+  "max_rounds": 4,
+  "context_tokens": 5000,
+  "history_chars_cap": 16000,
+  "max_tokens_cap": 6000,
+  "device_limits": {
+    "native_fraction": 0.5,
+    "ios_browser_mb": 1500,
+    "android_browser_mb": 2500,
+    "desktop_browser_mb": 4000
+  },
+  "recommended": [],
+  "server_label": "Homelab (GPU)",
+  "search_url": "https://duckduckgo.com/?q={q}",
+  "summary_trigger_chars": 3000,
+  "trusted_hosts": [
+    ".example.com",
+    ".ts.net"
+  ],
+  "servers": [
+    {
+      "id": "olibot-ct",
+      "label": "OliBot - CT (Qwen3-VL 4B)",
+      "url": "http://127.0.0.1:8082/v1",
+      "model": "qwen3vl-4b",
+      "token_file": "",
+      "vision": true
+    },
+    {
+      "id": "olibot-mac",
+      "label": "OliBot - Mac (Bonsai 4B)",
+      "url": "http://192.0.2.169:1234/v1",
+      "model": "ternary-bonsai-2-4b-mlx",
+      "token_file": "/etc/localai-chat/lms_token"
+    }
+  ],
+  "default_server": "olibot-ct"
+}
