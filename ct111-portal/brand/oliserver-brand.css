@@ -1,0 +1,132 @@
+:root {
+  --font-display: 'Comfortaa', system-ui, sans-serif;
+  --font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, monospace;
+  --font-body: 'Source Sans 3', 'Source Sans Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Custom Homelab & StudioTheme palette */
+  --bg-canvas: #000000;
+  --bg-surface: #363232;
+  --bg-elevated: #423d3d;
+  --border-subtle: rgba(255, 255, 255, 0.16);
+  --text-primary: #ffffff;
+  --text-muted: rgba(255, 255, 255, 0.78);
+
+  --accent-sky: #95e2fc;
+  --accent-pink: #ff087d;
+
+  --radius-card: 18px;
+  --radius-pill: 9999px;
+  --shadow-tile: 0 6px 0 rgba(0, 0, 0, 0.75), 0 12px 24px rgba(0, 0, 0, 0.45);
+  --transition-snap: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Global base & typography */
+body,
+.wp-site-blocks {
+  background-color: var(--bg-canvas) !important;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+}
+
+p, li, input, textarea, select {
+  font-family: var(--font-body);
+}
+
+/* Main headers: Comfortaa */
+h1, h2,
+.wp-block-site-title,
+.wp-block-heading.has-xx-large-font-size,
+.wp-block-heading.has-x-large-font-size {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Subheaders & inline/block code: Source Code Pro */
+h3, h4, h5, h6,
+.oli-subheader,
+code, pre, kbd, samp,
+.wp-block-code {
+  font-family: var(--font-mono);
+}
+
+code {
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--accent-sky);
+  padding: 0.15rem 0.4rem;
+  border-radius: 6px;
+}
+
+/* Sticky header full-width guard */
+header.wp-block-template-part,
+.wp-block-group.is-position-sticky {
+  width: 100%;
+  max-width: 100%;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+  z-index: 50;
+}
+
+/* Hide redundant default page title banner on custom hero pages */
+.page-slug-admin .wp-block-post-title,
+.page-slug-dashboard .wp-block-post-title {
+  display: none;
+}
+
+/* Tactile tile-merge style cards */
+.oli-card,
+.wp-block-group.is-style-tile-card {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-tile);
+  padding: 1.5rem;
+  transition: transform var(--transition-snap), box-shadow var(--transition-snap), border-color var(--transition-snap);
+}
+
+.oli-card:hover,
+.wp-block-group.is-style-tile-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-sky);
+}
+
+.oli-card p,
+.oli-card li {
+  color: var(--text-primary) !important;
+}
+
+/* Badges & pill buttons */
+.oli-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 8, 125, 0.16);
+  color: var(--accent-pink) !important;
+  border: 1px solid rgba(255, 8, 125, 0.45);
+}
+
+.wp-block-button__link,
+.oli-btn {
+  font-family: var(--font-display);
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+  padding: 0.7rem 1.4rem;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.55);
+  transition: transform var(--transition-snap), filter var(--transition-snap);
+}
+
+.wp-block-button__link:hover,
+.oli-btn:hover {
+  filter: brightness(1.06);
+}
+
+.wp-block-button__link:active,
+.oli-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
+}

@@ -1,0 +1,218 @@
+# This is the global configuration file for Paper.
+# As you can see, there's a lot to configure. Some options may impact gameplay, so use
+# with caution, and make sure you know what each option does before configuring.
+# 
+# If you need help with the configuration or have any questions related to Paper,
+# join us in our Discord or check the docs page.
+# 
+# The world configuration options have been moved inside
+# their respective world folder. The files are named paper-world.yml
+# 
+# File Reference: https://docs.papermc.io/paper/reference/global-configuration/
+# Docs: https://docs.papermc.io/
+# Discord: https://discord.gg/papermc
+# Website: https://papermc.io/
+
+_version: 32
+advancements:
+  disable-saving: false
+  disabled:
+  - minecraft:story/disabled
+  strict-dimension-check: false
+anticheat:
+  moved-too-quickly-multiplier: 10.0
+  moved-wrongly-threshold: 0.0625
+  obfuscation:
+    items:
+      all-models:
+        also-obfuscate: []
+        dont-obfuscate:
+        - minecraft:lodestone_tracker
+        sanitize-count: true
+      enable-item-obfuscation: false
+      model-overrides:
+        minecraft:elytra:
+          also-obfuscate: []
+          dont-obfuscate:
+          - minecraft:damage
+          sanitize-count: true
+attributes:
+  overrides:
+    minecraft:attack_damage:
+      max: 2048.0
+    minecraft:max_absorption:
+      max: 2048.0
+    minecraft:max_health:
+      max: 1024.0
+    minecraft:movement_speed:
+      max: 1024.0
+block-updates:
+  disable-chorus-plant-updates: false
+  disable-mushroom-block-updates: false
+  disable-noteblock-updates: false
+  disable-tripwire-updates: false
+chunk-loading-advanced:
+  auto-config-send-distance: true
+  player-max-concurrent-chunk-generates: 0
+  player-max-concurrent-chunk-loads: 0
+chunk-loading-basic:
+  player-max-chunk-generate-rate: -1.0
+  player-max-chunk-load-rate: 100.0
+  player-max-chunk-send-rate: 75.0
+chunk-system:
+  io-threads: -1
+  plugin-loaded-chunk-timeout: 600
+  worker-threads: -1
+collisions:
+  enable-player-collisions: true
+  send-full-pos-for-hard-colliding-entities: true
+commands:
+  ride-command-allow-player-as-vehicle: false
+  send-namespaced-commands: true
+  server-side-dimension-suggestions: true
+  silent-command-block-console: false
+  suggest-player-names-when-null-tab-completions: true
+  tab-completion: true
+  time-command-affects-all-worlds: false
+console:
+  enable-brigadier-completions: true
+  enable-brigadier-highlighting: true
+  has-all-permissions: false
+item-validation:
+  book:
+    author: 8192
+    page: 16384
+    title: 8192
+  book-size:
+    page-max: 2560
+    total-multiplier: 0.98
+  display-name: 8192
+  lore-line: 8192
+  resolve-selectors-in-books: false
+logging:
+  command-execution: true
+  debug: false
+  deobfuscate-stacktraces: true
+  named-living-entity-deaths: true
+  villager-deaths: true
+messages:
+  kick:
+    authentication-servers-down: <lang:multiplayer.disconnect.authservers_down>
+    connection-throttle: Connection throttled! Please wait before reconnecting.
+    flying-player: <lang:multiplayer.disconnect.flying>
+    flying-vehicle: <lang:multiplayer.disconnect.flying>
+    outdated-client: <lang:multiplayer.disconnect.outdated_client>
+    outdated-server: <lang:multiplayer.disconnect.outdated_server>
+    restart: Server is restarting
+    server-full: <lang:multiplayer.disconnect.server_full>
+    shutdown: <lang:multiplayer.disconnect.server_shutdown>
+    whitelist: <lang:multiplayer.disconnect.not_whitelisted>
+  no-permission: <red>I'm sorry, but you do not have permission to perform this command.
+    Please contact the server administrators if you believe that this is in error.
+  send-command-parse-failure-message: true
+  use-display-name-in-quit-message: false
+misc:
+  auto-save-interval: 6000
+  below-zero-generation-in-existing-chunks: true
+  catchup-ticks: default
+  chat-threads:
+    chat-executor-core-size: -1
+    chat-executor-max-size: -1
+  client-interaction-leniency-distance: default
+  compression-level: default
+  connection-throttle: 4000
+  deprecated-verbose: default
+  enable-end: true
+  enable-nether: true
+  fix-far-end-terrain-generation: true
+  load-permissions-yml-before-plugins: true
+  max-joins-per-tick: 5
+  max-tracking-combat-entries: 10240
+  minimum-api: none
+  netty-threads: 4
+  permissions-file: permissions.yml
+  prevent-negative-villager-demand: false
+  query-plugins: true
+  region-file-cache-size: 256
+  send-full-pos-for-item-entities: false
+  strict-advancement-dimension-check: false
+  update-folder: update
+  use-alternative-luck-formula: false
+  use-dimension-type-for-custom-spawners: false
+  use-map-color-cache: true
+  world-container: .
+  xp-orb-groups-per-area: default
+packet-limiter:
+  all-packets:
+    action: KICK
+    interval: 7.0
+    max-packet-rate: 500.0
+  kick-message: <red><lang:disconnect.exceeded_packet_rate>
+  overrides:
+    minecraft:place_recipe:
+      action: DROP
+      interval: 4.0
+      max-packet-rate: 5.0
+player-auto-save:
+  max-per-tick: -1
+  rate: -1
+players:
+  auto-save:
+    max-per-tick: -1
+    rate: -1
+  connection-shuffle-interval: 0
+  disable-saving: false
+  sample-count: 12
+  save-user-cache-on-stop-only: false
+  user-cache-size: 1000
+proxies:
+  bungee-cord:
+    enabled: false
+    online-mode: true
+  proxy-protocol: false
+  velocity:
+    enabled: false
+    online-mode: true
+    secret: ''
+scoreboards:
+  save-empty-scoreboard-teams: true
+  track-plugin-scoreboards: false
+spam-limiter:
+  commands:
+    enabled: false
+    exclusions:
+    - /skill
+  incoming-packet-threshold: 300
+  recipe-spam-increment: 1
+  recipe-spam-limit: 20
+  tab-spam-increment: 1
+  tab-spam-limit: 500
+spark:
+  enable-immediately: false
+  enabled: true
+stats:
+  disable-saving: false
+  forced-custom-stat-values: {}
+time:
+  affects-all-worlds: false
+unsupported-settings:
+  allow-headless-pistons: false
+  allow-permanent-block-break-exploits: false
+  allow-piston-duplication: false
+  allow-unsafe-end-portal-teleportation: false
+  compression-format: ZLIB
+  oversized-item-component-sanitizer:
+    dont-sanitize: []
+  perform-username-validation: true
+  skip-tripwire-hook-placement-validation: false
+  skip-vanilla-damage-tick-when-shield-blocked: false
+  update-equipment-on-player-actions: true
+update-checker:
+  enabled: true
+watchdog:
+  early-warning-delay: 10000
+  early-warning-every: 5000
+  restart-on-crash: true
+  restart-script: ./start.sh
+  timeout-seconds: 60
+world-generators: {}

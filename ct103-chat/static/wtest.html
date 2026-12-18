@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wllama test</title>
+<style>
+body{font:16px system-ui,sans-serif;margin:12px;max-width:640px}
+input{width:100%;box-sizing:border-box;padding:8px;margin:6px 0}
+button{padding:10px 14px;margin:4px 4px 4px 0}
+pre{white-space:pre-wrap;word-break:break-word;background:#8881;padding:8px}
+</style></head><body>
+<h3>wllama test</h3>
+<input id="url" value="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf">
+<label>Context size <input id="nctx" value="2048" inputmode="numeric" style="width:6em"></label><br>
+<button id="load">1. Load model</button>
+<button id="say" disabled>2. Say hi</button>
+<button id="tool" disabled>3. Tool test</button>
+<button id="mk2">4. Second engine object</button>
+<button id="unl">5. Unload</button>
+<button id="clr">Clear saved log</button>
+<pre id="log"></pre>
+<script type="module">
+import { Wllama } from "./vendor/wllama.min.js";
+const log = document.getElementById("log");
+const KEY = "wtest_log";
+let hist = [];
+try { hist = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) {}
+if (hist.length) log.textContent += "== earlier lines ==\n" + hist.slice(-15).join("\n") + "\n== this page session ==\n";
+const out = (m) => {
+  const line = new Date().toLocaleTimeString() + " " + m;
+  log.textContent += line + "\n";
+  hist.push(line);
+  try { localStorage.setItem(KEY, JSON.stringify(hist.slice(-80))); } catch (e) {}
+};
+if (hist.length && !hist.slice(-3).some((l) => l.indexOf("pagehide") >= 0)) out("PREVIOUS SESSION ENDED WITHOUT pagehide, so the tab was probably killed. Last line: " + hist[hist.length - 1]);
+out("UA: " + navigator.userAgent);
+out("crossOriginIsolated: " + self.crossOriginIsolated);
+out("cores: " + navigator.hardwareConcurrency + ", deviceMemory GB (capped): " + navigator.deviceMemory);
+let w = null;
+let busy = false;
+let hb = null;
+document.getElementById("load").onclick = async () => {
+  try {
+    if (busy) { out("already loading, wait"); return; }
+    busy = true;
+    w = new Wllama({ default: "./vendor/wllama.wasm" });
+    w.setCompat({ wasm: "./vendor/wllama-compat.wasm" });
+    const t0 = performance.now();
+    let last = 0;
+    await w.loadModelFromUrl(document.getElementById("url").value, {
+      n_ctx: parseInt(document.getElementById("nctx").value) || 2048,
+      jinja: true,
+      progressCallback: (p) => {
+        const pct = Math.floor(100 * p.loaded / p.total);
+        if (pct >= last + 10) { last = pct; out("download " + pct + "%"); }
+      },
+    });
+    out("loaded in " + Math.round((performance.now() - t0) / 1000) + " s");
+    out("multithread: " + w.isMultithread());
+    out("context size: " + document.getElementById("nctx").value);
+    const tl = Date.now();
+    if (hb) clearInterval(hb);
+    hb = setInterval(() => out("alive " + Math.round((Date.now() - tl) / 1000) + " s after load"), 10000);
+    document.getElementById("say").disabled = false;
+    document.getElementById("tool").disabled = false;
+  } catch (e) { busy = false; out("LOAD ERROR: " + (e && e.message ? e.message : e)); }
+};
+document.getElementById("say").onclick = async () => {
+  try {
+    const t0 = performance.now();
+    const r = await w.createChatCompletion({
+      messages: [{ role: "user", content: "Say hi in five words." }],
+      max_tokens: 40,
+    });
+    out("reply: " + r.choices[0].message.content);
+    out("time: " + Math.round(performance.now() - t0) + " ms");
+    if (performance.memory) out("js heap MB: " + Math.round(performance.memory.usedJSHeapSize / 1048576));
+  } catch (e) { out("CHAT ERROR: " + (e && e.message ? e.message : e)); }
+};
+document.getElementById("tool").onclick = async () => {
+  try {
+    const t0 = performance.now();
+    const r = await w.createChatCompletion({
+      messages: [{ role: "user", content: "What is the status of the cluster?" }],
+      tools: [{ type: "function", function: { name: "cluster_query", description: "Get cluster information", parameters: { type: "object", properties: { topic: { type: "string", enum: ["status", "resources", "guests", "storage", "backups", "tasks"] } }, required: ["topic"] } } }],
+      tool_choice: "auto",
+      max_tokens: 120,
+    });
+    const c = r.choices[0];
+    out("finish: " + c.finish_reason);
+    out("tool_calls: " + JSON.stringify(c.message.tool_calls || null));
+    out("text: " + (c.message.content || ""));
+    out("time: " + Math.round(performance.now() - t0) + " ms");
+  } catch (e) { out("TOOL ERROR: " + (e && e.message ? e.message : e)); }
+};
+document.getElementById("mk2").onclick = async () => {
+  try {
+    const x = new Wllama({ default: "./vendor/wllama.wasm" });
+    x.setCompat({ wasm: "./vendor/wllama-compat.wasm" });
+    const es = await x.cacheManager.list();
+    out("second object made, cache entries: " + es.length);
+  } catch (e) { out("SECOND ERROR: " + (e && e.message ? e.message : e)); }
+};
+document.getElementById("unl").onclick = async () => {
+  try {
+    if (hb) { clearInterval(hb); hb = null; }
+    if (w) { await w.exit(); w = null; }
+    busy = false;
+    document.getElementById("say").disabled = true;
+    document.getElementById("tool").disabled = true;
+    out("unloaded");
+  } catch (e) { out("UNLOAD ERROR: " + (e && e.message ? e.message : e)); }
+};
+document.getElementById("clr").onclick = () => {
+  hist.length = 0;
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  log.textContent = "";
+};
+document.addEventListener("visibilitychange", () => out("page " + document.visibilityState));
+window.addEventListener("pagehide", () => out("pagehide"));
+</script></body></html>

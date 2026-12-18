@@ -1,0 +1,16 @@
+[Unit]
+Description=localai MCP server (read-only cluster tools)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=mcp
+WorkingDirectory=/opt/localai
+ExecStart=/opt/localai/venv/bin/python /opt/localai/mcp_server.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
