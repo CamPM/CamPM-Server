@@ -1,0 +1,19 @@
+[Unit]
+Description=localai chat (web backend)
+After=network-online.target localai-mcp.service
+Wants=network-online.target
+
+[Service]
+Environment=LMS_URL=http://127.0.0.1:8082/v1
+User=chat
+WorkingDirectory=/opt/localai-chat
+Environment="ADMIN_GROUP=home admins"
+StateDirectory=localai-chat
+ExecStart=/opt/localai-chat/venv/bin/python /opt/localai-chat/app.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,30 @@
+[OPTIONS]
+
+enable: 1
+policy_in: DROP
+policy_out: ACCEPT
+
+[RULES]
+
+# Management / API access from Dashboard (CT111) and code-server (CT103)
+IN ACCEPT -source 192.0.2.68 -log nolog
+IN ACCEPT -source 192.0.2.65 -log nolog
+
+# Minecraft Java (TCP 25565) & Bedrock NetherNet/RakNet (TCP+UDP 19132) from LAN & Tailscale
+IN ACCEPT -source 192.0.2.0/24 -p tcp -dport 25565 -log nolog
+IN ACCEPT -source 192.0.2.0/24 -p tcp -dport 19132 -log nolog
+IN ACCEPT -source 192.0.2.0/24 -p udp -dport 19132 -log nolog
+IN ACCEPT -source 100.64.0.1/10 -p tcp -dport 25565 -log nolog
+IN ACCEPT -source 100.64.0.1/10 -p tcp -dport 19132 -log nolog
+IN ACCEPT -source 100.64.0.1/10 -p udp -dport 19132 -log nolog
+
+# Allow return traffic for Minecraft & Tailscale WebRTC
+OUT ACCEPT -dest 192.0.2.0/24 -p udp -sport 19132 -log nolog
+OUT ACCEPT -dest 192.0.2.0/24 -p tcp -sport 19132 -log nolog
+OUT ACCEPT -dest 192.0.2.0/24 -p tcp -sport 25565 -log nolog
+OUT ACCEPT -dest 100.64.0.1/10 -log nolog
+
+# Allow DNS to Pi-hole (192.0.2.14), then isolate CT112 from initiating other LAN connections
+OUT ACCEPT -dest 192.0.2.14 -p udp -dport 53 -log nolog
+OUT ACCEPT -dest 192.0.2.14 -p tcp -dport 53 -log nolog
+OUT DROP -dest 192.0.2.0/24 -log nolog

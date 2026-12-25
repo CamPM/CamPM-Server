@@ -1,0 +1,3 @@
+# Keep Cline away from binaries and archived plan history
+*.jar
+docs/plans/archive/

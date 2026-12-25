@@ -1,0 +1,13 @@
+JobID                Target                 Schedule  Rate  Enabled
+100-1                local/node-b        */15     -      yes
+101-1                local/Homelab        */2:00     -      yes
+102-1                local/Homelab        */2:00     -      yes
+103-0                local/Homelab        */2:00     -      yes
+104-0                local/node-b        *:00     -      yes
+105-1                local/Homelab        */2:00     -      yes
+107-0                local/Homelab        */2:00     -      yes
+108-0                local/Homelab          *:00     -      yes
+110-1                local/node-b        */15     -      yes
+111-1                local/Homelab        */2:00     -      yes
+112-0                local/Homelab        */2:00     -      yes
+113-0                local/Homelab        */2:00     -      yes

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OliBot</title>
+<link rel="stylesheet" href="/static/style.css?v=__V__">
+</head>
+<body>
+<header>
+  <select id="chats"></select>
+  <button id="new">New</button>
+  <button id="more">More</button>
+  <div id="morebox" style="display:none"><button id="del">Delete chat</button><button id="dl">Download chat</button></div>
+  <button id="gear">Menu</button>
+</header>
+<div id="fbnote" class="box" style="display:none"><span>Like and Dislike buttons save your feedback on the server to help tune this system. You can turn it off or delete it in Chat settings.</span> <button id="fbok">OK</button> <button id="fbgo">Settings</button></div>
+<button id="chip" class="chip"><span id="dot" class="dot unknown"></span><span id="chiptxt">Checking model...</span></button>
+<button id="editbadge" hidden></button>
+<div id="editpop" hidden style="position:fixed;inset:0;z-index:9000;background:var(--bg);display:flex;flex-direction:column;padding:12px;gap:8px">
+  <b id="edittitle"></b>
+  <p id="editmsg" class="hint"></p>
+  <pre id="editdiff" style="flex:1;overflow:auto;white-space:pre-wrap;font-size:12px;border:1px solid var(--line);padding:8px;margin:0"></pre>
+  <div><button id="editok" disabled>Approve and write file</button> <button id="editno">Reject</button> <button id="editlater">Close</button></div>
+</div>
+<div id="log"></div>
+<div id="contbar" hidden><div class="qline"><div id="qstrip"></div><span id="qnow"></span><button id="qclear" hidden>Clear</button> <button id="contstop" hidden>Stop</button><details id="qmore"><summary>+ Turns</summary><div class="qadd"><select id="qwho"></select> <button id="qadd">Add turn</button> <button id="qall">Add all</button> <span id="qmsg" class="hint"></span></div></details></div></div>
+<details id="teamd" class="tl"><summary>Team and tools</summary>
+<details id="toolsd" class="tl" hidden><summary id="toolssum">Tools</summary><div id="toolslist"></div><small>Cloud models never get tools.</small></details>
+<details id="guestd" class="tl" hidden><summary id="guestsum">Guests</summary><div id="guestlist"></div></details>
+</details>
+<div id="ctx"><div id="ctxbar"><div id="ctxfill"></div></div><div id="ctxtxt"></div></div>
+<footer>
+  <textarea id="t" rows="2" placeholder="Message (Ctrl+Enter sends)"></textarea>
+  <input id="filein" type="file" hidden accept=".txt,.md,.json,.csv,.log,.yml,.yaml,.py,.js,.sh,.conf,.toml,.ini,.html,.css,image/*"><button id="attach">Attach</button><span id="attname" style="font-size:12px"></span>
+  <button id="go">Send</button>
+  <span id="who"></span>
+</footer>
+
+<div id="menu" class="overlay" hidden>
+
+<section class="screen" id="scr-menu" hidden>
+  <div class="bar"><button class="back">Close</button><h3>Menu</h3></div>
+  <div class="body">
+    <button class="item" data-go="models"><b>Model</b><span id="menu-model-sub"></span></button>
+    <button class="item" data-go="memory"><b>Memory</b><span>What the assistant remembers about you and this chat</span></button>
+    <button class="item" data-go="chat"><b>Chat</b><span>Settings, prompt, profiles, and presets</span></button>
+    <button class="item" id="menu-admin" data-go="admin" style="display:none"><b>Admin</b><span>Usage, tool access, logs</span></button>
+    <button class="item" data-go="look"><b>Appearance</b><span>Theme, color, text size</span></button>
+  </div>
+</section>
+
+<section class="screen" id="scr-models" hidden>
+  <div class="bar"><button class="back">Back</button><h3>Model</h3></div>
+  <div class="body">
+    <input id="source" type="hidden">
+    <p class="hint">Choose which model answers your chat. The chat looks the same with either one.</p>
+    <label class="field"><span>Server model</span><select id="serversel"></select><small>Both run in your homelab. The GPU one is the default.</small></label>
+    <button class="card" id="card-server"><b>Server model</b><span id="st-server" class="pill unknown">checking</span><span class="sub" id="sub-server">Runs on your homelab. Always available.</span></button>
+    <button class="card" id="card-device"><b>My own model</b><span id="st-device" class="pill unknown">not checked</span><span class="sub" id="sub-device">Runs on this device or at an address you choose.</span></button>
+    <details class="sec" id="sec-find"><summary>Find and download a model</summary>
+    <div class="box">
+      <b>Your device</b>
+      <p id="devinfo"></p>
+      <label class="field"><span>Phone model</span><input id="devmodel" placeholder="e.g. Galaxy S25"></label>
+      <label class="field"><span>RAM (GB)</span><input id="devram" type="number" min="1" max="64" step="1" placeholder="e.g. 12"></label>
+      <button id="lookram">Look up my phone's RAM</button>
+      <p id="ramhint" class="hint">A web page cannot read your RAM, so look it up or type it. It only changes the fit labels below.</p>
+      <details><summary>Other ways to find it</summary><p>On Android, open Settings, then About phone. Some phones show RAM under Battery and device care, then Memory. In Termux you can type: grep MemTotal /proc/meminfo</p></details>
+    </div>
+    <div id="hfrecbox" class="box" hidden><b>Recommended</b><div id="hfrec"></div></div>
+    <div class="hfsearch">
+      <input id="hfq" placeholder="Search, for example qwen">
+      <select id="hfsort">
+        <option value="downloads">Most downloaded</option>
+        <option value="likes">Most liked</option>
+        <option value="trending">Trending</option>
+        <option value="newest">Newest</option>
+      </select>
+      <button id="hfgo">Search</button>
+    </div>
+    <p id="hfmsg" class="hint"></p>
+    <div id="hfresults"></div>
+    <div id="hffiles"></div>
+    <p id="picked"></p>
+    <div id="wherebox" class="box" hidden><b id="wtitle"></b><p class="hint">Where should this model run?</p><button id="wbrowser">In this browser</button> <button id="wterm">In a compatible terminal</button><p id="wmsg" class="hint"></p></div>
+    </details>
+    <details class="sec" id="sec-browser"><summary>Models in this browser</summary>
+    <p class="hint">These models run inside this browser and are saved on this device only. Nothing is sent to the server.</p>
+    <p id="bm-ios" class="hint" hidden>Warning: on iPhone and iPad the page may close by itself after a model loads. Android and computers work better.</p>
+    <div class="box"><b>Loaded now</b><p id="bm-now"></p><button id="bm-unload">Unload (free memory)</button></div>
+    <div id="brun" class="box" hidden><b id="brtitle"></b><p id="brmsg" class="hint"></p><progress id="brbar" max="100" value="0" style="width:100%" hidden></progress><button id="brgo">Download and run</button></div>
+    <div class="box"><b>Downloaded on this device</b><p id="bm-hint" class="hint"></p><div id="bm-list"></div><button id="bm-refresh">Refresh list</button></div>
+    <div class="box"><b>Event log</b><p id="bm-flag" class="hint"></p><pre id="bm-log" style="white-space:pre-wrap;font-size:12px"></pre><button id="bm-copy">Copy log</button> <button id="bm-clear">Clear log</button></div>
+    </details>
+    <details class="sec" id="sec-setup"><summary>Set up in a compatible terminal</summary>
+    <div id="setup-android" hidden>
+      <p><b>1. Pick a model.</b> (use Find and download a model above)</p>
+      <label class="field"><span>Repo</span><input id="hfrepo" placeholder="owner/name"></label>
+      <label class="field"><span>File</span><input id="hffile" placeholder="name-Q4_K_M.gguf"></label>
+      <p><b>2. Install Termux</b> from F-Droid (open f-droid.org and search for Termux). Do not use the Play Store version. It is outdated.</p>
+      <p><b>3.</b> <button id="mkcmd">Make my command</button> <button id="copycmd">Copy</button></p>
+      <textarea id="cmd" rows="6" readonly></textarea>
+      <p id="cmdmsg" class="hint"></p>
+      <p><b>4.</b> Open Termux, paste, and press Enter. The first run installs tools and downloads the model, and it can take a long time. Keep Termux open. In Android settings, set Termux battery use to unrestricted.</p>
+      <p><b>5.</b> When Termux says READY, press <button id="usephone">Use this phone's model</button></p>
+    </div>
+    <div id="setup-ios" hidden>
+      <p>A terminal model server is not available on iPhone or iPad. Use Set up a model in my browser instead.</p>
+    </div>
+    <div id="setup-other" hidden>
+      <p>Setup for computers is planned. If you already run llama.cpp or LM Studio, enter its address on the Model screen.</p>
+    </div>
+    </details>
+    
+  </div>
+</section>
+
+<section class="screen" id="scr-admin" hidden>
+  <div class="bar"><button class="back">Back</button><h3>Admin</h3></div>
+  <div class="body">
+    <div class="box"><b>Usage</b><pre id="adm-usage" style="white-space:pre-wrap;font-size:13px"></pre></div>
+    <div class="box"><b>Feedback</b><pre id="adm-fb" style="white-space:pre-wrap;font-size:13px"></pre><button id="adm-fbexp">Export all (JSON with pairs)</button></div>
+    <div class="box"><b>Tool access per user</b><p class="hint">Off by default. Admins always have every tool.</p><div id="adm-tools"></div></div>
+    <div class="box"><b>Event log</b>
+      <select id="adm-kind"><option value="">All kinds</option><option value="reply">reply</option><option value="error">error</option><option value="tool">tool</option><option value="page">page</option><option value="admin">admin</option></select>
+      <input id="adm-user" placeholder="Filter by user">
+      <select id="adm-src"><option value="">Source: app events</option><option value="llama-server">llama-server journal</option><option value="localai-mcp">MCP journal</option><option value="localai-chat">chat service journal</option></select>
+      <button id="adm-refresh">Refresh</button> <button id="adm-copy">Copy log</button>
+      <pre id="adm-log" style="white-space:pre-wrap;font-size:12px"></pre>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="scr-memory" hidden>
+  <div class="bar"><button class="back">Back</button><h3>Memory</h3></div>
+  <div class="body">
+    <label class="field"><span>Use memory in chats</span>
+      <select id="usemem"><option value="yes">Yes</option><option value="no">No</option></select>
+      <small>When on, the items below are sent with every message to whichever model answers. They are yours alone.</small></label>
+    <div class="box">
+      <b>Remembered about you</b>
+      <div id="memlist"></div>
+      <div class="hfsearch"><input id="memnew" placeholder="Add something to remember"><button id="memadd">Add</button></div>
+    </div>
+    <div class="box">
+      <b>This chat's summary</b>
+      <p id="sumhint" class="hint"></p>
+      <textarea id="sumtext" rows="6"></textarea>
+      <div class="hfsearch"><button id="sumsave">Save my edits</button><button id="sumnow">Summarize now</button></div>
+      <p id="summsg" class="hint"></p>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="scr-chat" hidden>
+  <div class="bar"><button class="back">Back</button><h3>Chat settings</h3></div>
+  <div class="body">
+    <label class="field"><span>Thinking block</span>
+      <select id="thinking"><option value="closed">Start closed</option><option value="open">Start open</option></select>
+      <small>Shows how the model reasoned. Tap it to open or close.</small></label>
+    <label class="field"><span>Temperature</span><input id="temp" type="number" step="0.1" min="0.1" max="2" placeholder="model default">
+      <small>Higher gives more varied answers. Lower is steadier. Leave empty for the default.</small></label>
+    <label class="field"><span>Top-p</span><input id="top_p" type="number" step="0.05" min="0.05" max="1" placeholder="model default">
+      <small>Limits word choices. Leave empty unless you know you want it.</small></label>
+    <label class="field"><span>Max reply tokens</span><input id="max_tokens" type="number" step="100" min="64" placeholder="default">
+      <small>The longest reply allowed. Thinking counts too.</small></label>
+    <label class="field"><span>History kept (characters)</span><input id="hist" type="number" step="500" min="1000" placeholder="default">
+      <small>How much of the chat is sent each time. Older messages are dropped first.</small></label>
+    <label class="field"><span>Tool rounds</span><input id="rounds" type="number" min="1" max="8" placeholder="default">
+      <small>How many times the model may use tools for one question.</small></label>
+    <label class="field"><span>Context window for the meter (tokens)</span><input id="ctxwin" type="number" step="256" min="512" placeholder="default">
+      <small>Only changes the meter above the message box.</small></label>
+    <label><input id="delegate" type="checkbox"> Let models add turns for each other</label>
+    <p class="hint">Off by default. When on, a model may end its turn asking one named teammate to go next. Capped by the same queue limits as Add all.</p>
+    <div class="box"><b>Feedback on replies</b>
+      <p class="hint">Like and Dislike are saved on the server to help tune the system. Only the owner can see all feedback. Your own can be downloaded or deleted any time.</p>
+      <label><input id="fbon" type="checkbox"> Save my likes and dislikes</label>
+      <label><input id="fbcloud" type="checkbox"> Also save feedback on cloud model replies (off by default)</label>
+      <button id="fbexp">Download my feedback</button> <button id="fbdel">Delete my feedback</button> <span id="fbmsg" class="hint"></span>
+    </div>
+    <div class="box">
+      <b>System prompt</b>
+      <p class="hint">The system prompt tells the model how to behave. Your text is saved in this browser only.</p>
+      <label class="field"><span>Mode</span>
+        <select id="sysmode">
+          <option value="default">Use the default</option>
+          <option value="append">Add my text to the default</option>
+          <option value="replace">Replace the default</option>
+        </select></label>
+      <textarea id="systext" rows="6" placeholder="Your text"></textarea>
+      <details><summary>Show the default prompt</summary><pre id="defprompt"></pre></details>
+    </div>
+    <div class="box" id="pfbox"><b>Profile for the model in use</b>
+      <label class="field"><span>Profile for</span><select id="pfwho"></select></label>
+      <p id="pfhint" class="hint"></p>
+      <label class="field"><span>Extra instructions</span><textarea id="pfsys" rows="3" placeholder="Added after the default system prompt"></textarea></label>
+      <label class="field"><span>Temperature</span><input id="pftemp" type="number" step="0.1" min="0.1" max="2" placeholder="use Chat settings"></label>
+      <label class="field"><span>Top-p</span><input id="pftop" type="number" step="0.05" min="0.05" max="1" placeholder="use Chat settings"></label>
+      <label class="field"><span>Max reply tokens</span><input id="pfmax" type="number" step="100" min="64" max="6000" placeholder="use Chat settings"></label>
+      <label class="field"><span>Tools for this model</span><select id="pftmode"><option value="inherit">Same as the Team and tools switches</option><option value="none">No tools</option><option value="pick">Pick tools</option></select><small>Cloud models never get tools, whatever you pick.</small></label>
+      <div id="pftlist" hidden></div>
+      <button id="pfsave">Save profile</button> <span id="pfmsg" class="hint"></span>
+    </div>
+    <div id="devbox" class="box">
+      <b>Presets manager</b>
+      <label class="field"><span>Saved presets</span><select id="presetsel"></select><small>Presets are saved in your account. API keys stay on this device only.</small></label>
+      <label class="field"><span>Preset name</span><input id="presetname" placeholder="e.g. Phone terminal"></label>
+      <button id="presetnew">Save as new preset</button> <button id="presetupd">Update this preset</button> <button id="presetdel">Delete preset</button>
+      <p id="presetmsg" class="hint"></p>
+      <label class="field"><span>Provider</span><select id="provsel"><option value="">Custom address</option><option value="gemini">Google Gemini</option><option value="openai">OpenAI</option><option value="openrouter">OpenRouter</option></select><small>Fills in the address and a suggested model. Edit the model if it is wrong.</small></label>
+      <label class="field"><span>Address</span><input id="ep" placeholder="http://127.0.0.1:8080/v1"></label>
+      <label class="field"><span>Model name (optional)</span><input id="epmodel"></label>
+      <label class="field"><span>API key (optional)</span><input id="epkey" type="password"><small>Saved in this browser only, as plain text.</small></label>
+      <button id="eptest">Check connection</button>
+      <p id="usagetxt" class="hint"></p><button id="usagereset">Reset usage count</button>
+      <p id="epstatus" class="hint"></p>
+      <div id="bloadbox" hidden><button id="bloadgo">Load model into this browser</button><progress id="bloadbar" max="100" value="0" style="width:100%" hidden></progress><p id="bloadmsg" class="hint"></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="scr-look" hidden>
+  <div class="bar"><button class="back">Back</button><h3>Appearance</h3></div>
+  <div class="body">
+    <label class="field"><span>Theme</span>
+      <select id="theme">
+        <option value="auto">Auto</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+        <option value="midnight">Midnight</option>
+        <option value="forest">Forest</option>
+        <option value="paper">Paper</option>
+      </select></label>
+    <label class="field"><span>Accent color</span><input id="accent" type="color"></label>
+    <button id="accent-reset">Reset accent color</button>
+    <label class="field"><span>Text size</span><input id="font" type="range" min="13" max="22" step="1"></label>
+  </div>
+</section>
+
+</div>
+<script src="/static/app.js?v=__V__"></script>
+</body>
+</html>

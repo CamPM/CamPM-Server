@@ -1,0 +1,104 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/theme.json",
+  "version": 3,
+  "settings": {
+    "color": {
+      "custom": true,
+      "palette": [
+        { "slug": "base", "color": "#000000", "name": "Pure Black" },
+        { "slug": "surface", "color": "#363232", "name": "Charcoal Gray" },
+        { "slug": "contrast", "color": "#ffffff", "name": "Pure White" },
+        { "slug": "accent-sky", "color": "#95e2fc", "name": "Sky Blue" },
+        { "slug": "accent-pink", "color": "#ff087d", "name": "Hot Pink" }
+      ]
+    },
+    "typography": {
+      "customFontSize": true,
+      "fontFamilies": [
+        {
+          "fontFamily": "\"Comfortaa\", system-ui, sans-serif",
+          "slug": "comfortaa",
+          "name": "Comfortaa"
+        },
+        {
+          "fontFamily": "\"Source Code Pro\", ui-monospace, SFMono-Regular, monospace",
+          "slug": "source-code-pro",
+          "name": "Source Code Pro"
+        },
+        {
+          "fontFamily": "\"Source Sans 3\", \"Source Sans Pro\", -apple-system, BlinkMacSystemFont, sans-serif",
+          "slug": "source-sans-3",
+          "name": "Source Sans 3"
+        }
+      ]
+    }
+  },
+  "styles": {
+    "color": {
+      "background": "#000000",
+      "text": "#ffffff"
+    },
+    "typography": {
+      "fontFamily": "var(--wp--preset--font-family--source-sans-3)",
+      "lineHeight": "1.6"
+    },
+    "elements": {
+      "heading": {
+        "typography": {
+          "fontFamily": "var(--wp--preset--font-family--comfortaa)",
+          "fontWeight": "700"
+        },
+        "color": {
+          "text": "#ffffff"
+        }
+      },
+      "h3": {
+        "typography": {
+          "fontFamily": "var(--wp--preset--font-family--source-code-pro)",
+          "fontWeight": "600"
+        }
+      },
+      "h4": {
+        "typography": {
+          "fontFamily": "var(--wp--preset--font-family--source-code-pro)",
+          "fontWeight": "600"
+        }
+      },
+      "h5": {
+        "typography": {
+          "fontFamily": "var(--wp--preset--font-family--source-code-pro)",
+          "fontWeight": "600"
+        }
+      },
+      "h6": {
+        "typography": {
+          "fontFamily": "var(--wp--preset--font-family--source-code-pro)",
+          "fontWeight": "600"
+        }
+      },
+      "link": {
+        "color": {
+          "text": "#95e2fc"
+        },
+        ":hover": {
+          "color": {
+            "text": "#ff087d"
+          }
+        }
+      },
+      "button": {
+        "color": {
+          "background": "#95e2fc",
+          "text": "#000000"
+        },
+        "border": {
+          "radius": "9999px"
+        },
+        "typography": {
+          "fontFamily": "var(--wp--preset--font-family--comfortaa)",
+          "fontWeight": "700"
+        }
+      }
+    }
+  }
+}

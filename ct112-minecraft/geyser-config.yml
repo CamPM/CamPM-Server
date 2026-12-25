@@ -1,0 +1,80 @@
+bedrock:
+  address: 0.0.0.0
+  port: 19132
+  webrtc-port: 0
+  transport: nethernet
+  clone-remote-port: false
+  signaling:
+    mode: builtin
+    advertise-addresses: [192.0.2.69, 100.64.0.1]
+    stun-discovery: false
+    builtin:
+      https:
+        certificate: ''
+        private-key: ''
+        password: ''
+    nxs:
+      token: ''
+      endpoint: https://agent.warden.cloud
+java:
+  auth-type: floodgate
+motd:
+  primary-motd: Geyser
+  secondary-motd: Another Geyser server.
+  passthrough-motd: true
+  max-players: 100
+  passthrough-player-counts: true
+  integrated-ping-passthrough: true
+  ping-passthrough-interval: 3
+gameplay:
+  server-name: Geyser
+  cooldown-type: crosshair
+  command-suggestions: true
+  show-coordinates: true
+  disable-bedrock-scaffolding: false
+  nether-roof-workaround: false
+  emotes-enabled: true
+  block-legacy-codes: true
+  unusable-space-block: minecraft:barrier
+  enable-custom-content: true
+  force-resource-packs: true
+  enable-integrated-pack: true
+  forward-player-ping: false
+  xbox-achievements-enabled: false
+  max-visible-custom-skulls: 128
+  custom-skull-render-distance: 32
+default-locale: system
+log-player-ip-addresses: true
+saved-user-logins:
+  - ThisExampleUsernameShouldBeLongEnoughToNeverBeAnXboxUsername
+  - ThisOtherExampleUsernameShouldAlsoBeLongEnough
+pending-authentication-timeout: 120
+notify-on-new-bedrock-update: true
+advanced:
+  cache-images: 0
+  scoreboard-packet-threshold: 20
+  add-team-suggestions: true
+  resource-pack-urls: []
+  floodgate-key-file: key.pem
+  java:
+    use-haproxy-protocol: false
+    use-direct-connection: true
+    disable-compression: true
+  bedrock:
+    broadcast-port: 0
+    compression-level: 6
+    haproxy-protocol-whitelisted-ips: []
+    signaling-trusted-proxies: []
+    webrtc-proxy-protocol-relays: []
+    prefer-signaling-proxy-address: false
+    use-waterdogpe-forwarding: false
+    mtu: 1400
+    validate-bedrock-login: true
+    nethernet-debug: false
+  nxs:
+    assisted-joins: false
+    connection-checks: true
+    location: {}
+    deregister-on-shutdown: false
+debug-mode: false
+config-version: 12
